@@ -29,8 +29,32 @@ pipeline {
         stage('Build Backend') {
             steps {
                 dir('backend') {
-                    echo 'Building Spring Boot backend'
+                    echo 'Building Spring Boot backend and running tests'
                     sh 'mvn clean package'
+                }
+            }
+        }
+
+        stage('SonarQube Analysis') {
+            steps {
+                echo 'Analyzing backend code with SonarQube'
+
+                withSonarQubeEnv('SonarQube') {
+                    dir('backend') {
+                        sh '''
+                            mvn sonar:sonar \
+                              -Dsonar.projectKey=appgestion \
+                              -Dsonar.projectName=AppGestion
+                        '''
+                    }
+                }
+            }
+        }
+
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
                 }
             }
         }
@@ -73,3 +97,4 @@ pipeline {
         }
     }
 }
+
