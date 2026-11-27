@@ -53,7 +53,7 @@ pipeline {
                         dir('backend') {
                             sh '''
                                 mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar \
-                                  -Dsonar.projectKey=appgestion \
+                                  -Dsonar.projectKey=AppGestion \
                                   -Dsonar.projectName=AppGestion \
                                   -Dsonar.token=$SONAR_TOKEN
                             '''
