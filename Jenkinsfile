@@ -18,9 +18,16 @@ pipeline {
         stage('Verify Environment') {
             steps {
                 sh '''
+                    echo "Java version:"
                     java -version
+
+                    echo "Maven version:"
                     mvn -version
+
+                    echo "Node version:"
                     node -v
+
+                    echo "NPM version:"
                     npm -v
                 '''
             }
@@ -42,7 +49,7 @@ pipeline {
                 withSonarQubeEnv('SonarQube') {
                     dir('backend') {
                         sh '''
-                            mvn sonar:sonar \
+                            mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
                               -Dsonar.projectKey=appgestion \
                               -Dsonar.projectName=AppGestion
                         '''
@@ -53,6 +60,8 @@ pipeline {
 
         stage('Quality Gate') {
             steps {
+                echo 'Waiting for SonarQube Quality Gate result'
+
                 timeout(time: 5, unit: 'MINUTES') {
                     waitForQualityGate abortPipeline: true
                 }
@@ -73,6 +82,8 @@ pipeline {
 
         stage('Archive Artifacts') {
             steps {
+                echo 'Archiving backend and frontend artifacts'
+
                 archiveArtifacts(
                     artifacts: 'backend/target/*.jar',
                     fingerprint: true
@@ -95,6 +106,9 @@ pipeline {
         failure {
             echo 'CI PIPELINE FAILED! Check Console Output.'
         }
+
+        always {
+            echo 'Pipeline execution finished.'
+        }
     }
 }
-
